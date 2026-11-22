@@ -1,0 +1,33 @@
+server:
+  port: 9090
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: ms-admin
+              uri: ${MS_ADMIN_URL:http://localhost:9091}
+              predicates:
+                - Path=/api/auth/**,/api/usuarios/**
+            - id: ms-contenidos
+              uri: ${MS_CONTENIDOS_URL:http://localhost:9092}
+              predicates:
+                - Path=/api/programas/**,/api/historias/**,/api/indicadores/**,/api/categorias/**,/api/productos/**
+            - id: ms-vinculacion
+              uri: ${MS_VINCULACION_URL:http://localhost:9093}
+              predicates:
+                - Path=/api/solicitudes/**,/api/tipos-colaboracion/**
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: corpaliv-ms-admin
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

@@ -1,0 +1,75 @@
+x-jwt-env: &jwt-env
+  JWT_SECRET: ${JWT_SECRET}
+
+services:
+  mysql:
+    image: mysql:8.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  ms-admin:
+    build: ./ms-admin
+    ports:
+      - "9091:9091"
+    environment:
+      <<: *jwt-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/corpaliv_admin?serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  ms-contenidos:
+    build: ./ms-contenidos
+    ports:
+      - "9092:9092"
+    environment:
+      <<: *jwt-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/corpaliv_contenidos?serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  ms-vinculacion:
+    build: ./ms-vinculacion
+    ports:
+      - "9093:9093"
+    environment:
+      <<: *jwt-env
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/corpaliv_vinculacion?serverTimezone=UTC
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  api-gateway:
+    build: ./api-gateway
+    ports:
+      - "9090:9090"
+    environment:
+      <<: *jwt-env
+      MS_ADMIN_URL: http://ms-admin:9091
+      MS_CONTENIDOS_URL: http://ms-contenidos:9092
+      MS_VINCULACION_URL: http://ms-vinculacion:9093
+    depends_on:
+      - ms-admin
+      - ms-contenidos
+      - ms-vinculacion
+
+volumes:
+  mysql-data:

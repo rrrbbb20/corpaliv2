@@ -1,0 +1,29 @@
+server:
+  port: 9092
+
+spring:
+  application:
+    name: ms-contenidos
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:3307/corpaliv_contenidos?createDatabaseIfNotExist=true&serverTimezone=UTC}
+    username: ${SPRING_DATASOURCE_USERNAME:root}
+    password: ${SPRING_DATASOURCE_PASSWORD:corpaliv_dev_2026}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    defer-datasource-initialization: true
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: corpaliv-ms-admin
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
