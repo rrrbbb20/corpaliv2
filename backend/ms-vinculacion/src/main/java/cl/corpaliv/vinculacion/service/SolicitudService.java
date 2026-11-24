@@ -82,6 +82,35 @@ public class SolicitudService {
                 : repo.findByEstadoOrderByFechaCreacionDesc(estado);
     }
 
+    /** Solicitudes del usuario autenticado: se asocian por el email de contacto. */
+    @Transactional(readOnly = true)
+    public List<SolicitudColaboracion> mias(String email) {
+        return repo.findByEmailIgnoreCaseOrderByFechaCreacionDesc(email);
+    }
+
+    /** El colaborador cancela su propia solicitud mientras no haya sido contactado. */
+    @Transactional
+    public SolicitudColaboracion cancelar(Long id, String email) {
+        SolicitudColaboracion solicitud = obtener(id);
+
+        if (solicitud.getEmail() == null || !solicitud.getEmail().equalsIgnoreCase(email)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                    "Solo puedes cancelar tus propias solicitudes");
+        }
+
+        EstadoSolicitud anterior = solicitud.getEstado();
+        if (anterior != EstadoSolicitud.RECIBIDA && anterior != EstadoSolicitud.EN_REVISION) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "La solicitud ya no se puede cancelar porque fue " + anterior.name().toLowerCase());
+        }
+
+        solicitud.setEstado(EstadoSolicitud.CANCELADA);
+        repo.save(solicitud);
+        historialRepo.save(new HistorialSolicitud(solicitud, anterior, EstadoSolicitud.CANCELADA,
+                "Cancelada por el colaborador", email));
+        return solicitud;
+    }
+
     @Transactional(readOnly = true)
     public SolicitudColaboracion obtener(Long id) {
         return repo.findById(id)

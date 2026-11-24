@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- La cámara se abre mediante otra app: no se solicita permiso CAMERA. -->
     <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:label="CORPALIV · Alba Lab"
         android:icon="@android:drawable/ic_menu_info_details"

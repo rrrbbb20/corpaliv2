@@ -15,5 +15,7 @@ public interface SolicitudColaboracionRepository extends JpaRepository<Solicitud
 
     List<SolicitudColaboracion> findByEstadoOrderByFechaCreacionDesc(EstadoSolicitud estado);
 
+    List<SolicitudColaboracion> findByEmailIgnoreCaseOrderByFechaCreacionDesc(String email);
+
     long countByEstado(EstadoSolicitud estado);
 }

@@ -59,6 +59,7 @@ public class SecurityConfig {
                         .pathMatchers("/actuator/health", "/actuator/info").permitAll()
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
                         .pathMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .pathMatchers(HttpMethod.POST, "/api/auth/registro").permitAll()
                         .pathMatchers(HttpMethod.GET,
                                 "/api/programas/**", "/api/historias/**", "/api/indicadores/**",
                                 "/api/categorias/**", "/api/productos/**",

@@ -5,14 +5,15 @@ public enum EstadoSolicitud {
     EN_REVISION,
     CONTACTADO,
     CONCRETADO,
-    DESCARTADO;
+    DESCARTADO,
+    CANCELADA;
 
     public boolean permitePasarA(EstadoSolicitud nuevo) {
         return switch (this) {
             case RECIBIDA -> nuevo == EN_REVISION || nuevo == DESCARTADO;
             case EN_REVISION -> nuevo == CONTACTADO || nuevo == DESCARTADO;
             case CONTACTADO -> nuevo == CONCRETADO || nuevo == DESCARTADO;
-            case CONCRETADO, DESCARTADO -> false;
+            case CONCRETADO, DESCARTADO, CANCELADA -> false;
         };
     }
 }

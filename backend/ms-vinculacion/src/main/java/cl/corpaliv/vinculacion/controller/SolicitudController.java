@@ -54,6 +54,18 @@ public class SolicitudController {
         return ResponseEntity.ok(service.listar(estado));
     }
 
+    @GetMapping("/mias")
+    public ResponseEntity<List<SolicitudColaboracion>> mias(Authentication authentication) {
+        return ResponseEntity.ok(service.mias(authentication.getName()));
+    }
+
+    @PatchMapping("/{id}/cancelar")
+    public ResponseEntity<SolicitudColaboracion> cancelar(
+            @PathVariable Long id,
+            Authentication authentication) {
+        return ResponseEntity.ok(service.cancelar(id, authentication.getName()));
+    }
+
     @GetMapping("/resumen")
     @PreAuthorize("hasAnyRole('GESTOR','ADMIN')")
     public ResponseEntity<Map<String, Long>> resumen() {

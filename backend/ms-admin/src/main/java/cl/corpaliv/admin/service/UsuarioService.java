@@ -2,9 +2,11 @@ package cl.corpaliv.admin.service;
 
 import cl.corpaliv.admin.dto.LoginRequest;
 import cl.corpaliv.admin.dto.LoginResponse;
+import cl.corpaliv.admin.dto.RegistroRequest;
 import cl.corpaliv.admin.dto.UsuarioRequest;
 import cl.corpaliv.admin.dto.UsuarioResponse;
 import cl.corpaliv.admin.exception.RecursoNoEncontradoException;
+import cl.corpaliv.admin.model.Rol;
 import cl.corpaliv.admin.model.Usuario;
 import cl.corpaliv.admin.repository.UsuarioRepository;
 import cl.corpaliv.admin.security.JwtService;
@@ -48,6 +50,21 @@ public class UsuarioService {
     @Transactional(readOnly = true)
     public List<UsuarioResponse> listar() {
         return repo.findAll().stream().map(UsuarioResponse::from).toList();
+    }
+
+    /** Registro público: siempre crea un COLABORADOR y devuelve sesión iniciada. */
+    public LoginResponse registrar(RegistroRequest request) {
+        String email = normalizar(request.email());
+        if (repo.existsByEmail(email)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Ya existe una cuenta con ese email");
+        }
+
+        Usuario usuario = new Usuario(request.nombre().trim(), email,
+                encoder.encode(request.password()), Rol.COLABORADOR);
+        Usuario guardado = repo.save(usuario);
+
+        return new LoginResponse(jwt.generate(guardado), "Bearer",
+                jwt.getExpirationSeconds(), UsuarioResponse.from(guardado));
     }
 
     @Transactional(readOnly = true)

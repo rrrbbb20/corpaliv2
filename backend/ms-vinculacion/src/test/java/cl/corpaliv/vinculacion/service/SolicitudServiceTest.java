@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -148,5 +149,54 @@ class SolicitudServiceTest {
 
         assertThrows(RecursoNoEncontradoException.class,
                 () -> service.seguimiento("no-existe"));
+    }
+
+    @Test
+    void listaSoloLasSolicitudesDelEmailAutenticado() {
+        List<SolicitudColaboracion> propias = List.of(solicitud(EstadoSolicitud.RECIBIDA));
+        when(repo.findByEmailIgnoreCaseOrderByFechaCreacionDesc("camila@elroble.cl"))
+                .thenReturn(propias);
+
+        List<SolicitudColaboracion> resultado = service.mias("camila@elroble.cl");
+
+        assertEquals(1, resultado.size());
+        assertEquals("camila@elroble.cl", resultado.get(0).getEmail());
+    }
+
+    @Test
+    void cancelaUnaSolicitudPropiaYRegistraElHistorial() {
+        when(repo.findById(10L)).thenReturn(Optional.of(solicitud(EstadoSolicitud.RECIBIDA)));
+        when(repo.save(any(SolicitudColaboracion.class))).thenAnswer(i -> i.getArgument(0));
+
+        SolicitudColaboracion cancelada = service.cancelar(10L, "camila@elroble.cl");
+
+        assertEquals(EstadoSolicitud.CANCELADA, cancelada.getEstado());
+
+        ArgumentCaptor<HistorialSolicitud> captor = ArgumentCaptor.forClass(HistorialSolicitud.class);
+        verify(historialRepo).save(captor.capture());
+        assertEquals(EstadoSolicitud.RECIBIDA, captor.getValue().getEstadoAnterior());
+        assertEquals(EstadoSolicitud.CANCELADA, captor.getValue().getEstadoNuevo());
+        assertEquals("camila@elroble.cl", captor.getValue().getUsuarioGestor());
+    }
+
+    @Test
+    void noPermiteCancelarUnaSolicitudDeOtroUsuario() {
+        when(repo.findById(11L)).thenReturn(Optional.of(solicitud(EstadoSolicitud.RECIBIDA)));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.cancelar(11L, "otro@corpaliv.cl"));
+
+        assertEquals(HttpStatus.FORBIDDEN, ex.getStatusCode());
+        verify(repo, never()).save(any());
+    }
+
+    @Test
+    void noPermiteCancelarUnaSolicitudYaContactada() {
+        when(repo.findById(12L)).thenReturn(Optional.of(solicitud(EstadoSolicitud.CONTACTADO)));
+
+        ResponseStatusException ex = assertThrows(ResponseStatusException.class,
+                () -> service.cancelar(12L, "camila@elroble.cl"));
+
+        assertEquals(HttpStatus.CONFLICT, ex.getStatusCode());
     }
 }

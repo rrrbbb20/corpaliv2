@@ -42,3 +42,9 @@ captures/
 
 # Archivos de configuración local de Kotlin
 .kotlin/
+
+# ==========================================
+# CORPALIV - Backend (Maven)
+# ==========================================
+target/
+.mvn/wrapper/maven-wrapper.jar
