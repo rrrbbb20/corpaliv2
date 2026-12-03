@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Permite HTTP en claro solo hacia el backend de desarrollo.
+  Necesario para que el APK release pueda hablar con el backend local
+  (emulador en 10.0.2.2 y dispositivo fisico con adb reverse en 127.0.0.1).
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">localhost</domain>
+    </domain-config>
+</network-security-config>
