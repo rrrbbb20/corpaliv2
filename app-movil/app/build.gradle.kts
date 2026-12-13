@@ -1,7 +1,10 @@
+import org.gradle.testing.jacoco.tasks.JacocoReport
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    jacoco
 }
 
 android {
@@ -16,6 +19,10 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {
+        debug {
+            // Genera el archivo .exec que usa jacocoTestReport.
+            enableUnitTestCoverage = true
+        }
         release {
             isMinifyEnabled = false
         }
@@ -45,4 +52,47 @@ dependencies {
     implementation(libs.retrofit)
     implementation(libs.retrofit.gson)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
+    testImplementation(libs.mockk)
+}
+
+// Cobertura de las pruebas unitarias (JVM). Excluye UI, modelos y código Android.
+tasks.register<JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+    group = "verification"
+    description = "Genera el reporte HTML de cobertura de las pruebas unitarias."
+
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+
+    val excluir = listOf(
+        "cl/corpaliv/albalab/ui/**",
+        "cl/corpaliv/albalab/MainActivity*",
+        "cl/corpaliv/albalab/ComposableSingletons**",
+        "cl/corpaliv/albalab/data/**",
+        "cl/corpaliv/albalab/util/Imagenes*",
+        "**/R.class",
+        "**/R$*.class",
+        "**/BuildConfig.*"
+    )
+
+    val buildDir = layout.buildDirectory.get().asFile
+    classDirectories.setFrom(
+        files(
+            fileTree(buildDir.resolve("tmp/kotlin-classes/debug")) {
+                exclude(*excluir.toTypedArray())
+            },
+            fileTree(buildDir.resolve("intermediates/javac/debug/classes")) {
+                exclude(*excluir.toTypedArray())
+            }
+        )
+    )
+    sourceDirectories.setFrom(files("src/main/java"))
+    executionData.setFrom(
+        fileTree(buildDir.resolve("outputs/unit_test_code_coverage/debugUnitTest")) {
+            include("testDebugUnitTest.exec")
+        }
+    )
 }

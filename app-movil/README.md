@@ -118,11 +118,42 @@ El HTTP en claro se permite solo en debug (`app/src/debug/AndroidManifest.xml`).
 | ADMIN | `admin@corpaliv.cl` | `Admin123!` |
 | GESTOR | `gestor@corpaliv.cl` | `Gestor123!` |
 
-### 5. Pruebas
+### 5. Ejecutar las pruebas
+
+Las pruebas son **unitarias JVM**: no necesitan emulador ni el backend encendido.
+
+**Requisitos**
+
+- JDK 17 (el que incluye Android Studio sirve).
+- SDK Android API 36 (Android Studio lo instala al abrir el proyecto).
+
+Desde la carpeta `app-movil`:
 
 ```powershell
+# Ejecuta todas las pruebas unitarias
 .\gradlew.bat testDebugUnitTest
+
+# Ejecuta las pruebas y genera el reporte de cobertura
+.\gradlew.bat jacocoTestReport
+```
+
+La primera ejecución descarga dependencias y puede tardar unos minutos.
+
+**Resultados**
+
+| Qué | Dónde verlo |
+|---|---|
+| Resultado de las pruebas | `app/build/reports/tests/testDebugUnitTest/index.html` |
+| Cobertura de código | `app/build/reports/jacoco/jacocoTestReport/html/index.html` |
+
+Si `testDebugUnitTest` termina en `BUILD SUCCESSFUL`, todas las pruebas pasaron. El reporte de cobertura solo se genera cuando las pruebas terminan correctamente.
+
+Desde Android Studio también puedes ejecutar `app/src/test` con clic derecho → **Run 'Tests in ...'**.
+
+Para generar el APK de debug:
+
+```powershell
 .\gradlew.bat assembleDebug
 ```
 
-Salida del APK de debug: `app/build/outputs/apk/debug/app-debug.apk`.
+Salida: `app/build/outputs/apk/debug/app-debug.apk`.
